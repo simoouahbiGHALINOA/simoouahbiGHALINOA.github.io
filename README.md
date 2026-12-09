@@ -264,6 +264,36 @@ npm run security:semgrep     # Semgrep scan
 
 ---
 
+## 🏆 GitHub Achievements
+
+This section reflects the badges currently shown on the
+[GitHub achievements page](https://github.com/simoouahbiGHALINOA?tab=achievements).
+
+### Earned
+
+| Achievement | Tier shown | Status |
+|---|---:|---|
+| Pair Extraordinaire | Default | Earned |
+| Pull Shark | ×3 | Earned |
+| YOLO | Default | Earned |
+
+### Available to earn
+
+| Achievement | Eligibility |
+|---|---|
+| Heart On Your Sleeve | React to a discussion or issue with a heart or other supported reaction |
+| Open Sourcerer | Have pull requests merged in multiple public repositories |
+| Starstruck | Create a repository that receives 16, 128, 512, or 4096 stars |
+| Quickdraw | Close an issue or pull request within five minutes of opening it |
+| Galaxy Brain | Have accepted answers in GitHub Discussions |
+| Public Sponsor | Sponsor an open source contributor through GitHub Sponsors |
+
+GitHub controls badge awards and tier calculations. Repository maintenance, pull requests,
+code reviews, discussions, and sponsorship remain the legitimate ways to work toward them;
+adding badge images here does not claim or fabricate an achievement.
+
+---
+
 ## 🗺️ Roadmap
 
 - [x] Polyglot monorepo (Rust/Go/Python/Node)
