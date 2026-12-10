@@ -75,6 +75,10 @@ For PostgreSQL production deployments, apply the checked-in Prisma migration wit
 
 The SQL starter separately saves its runnable example to a local SQLite database at `starters/sql/eco.db`.
 
+## Reddit agent scheduler
+
+The optional Reddit connector runs in its own Cloudflare Worker so Reddit OAuth credentials and refresh tokens never enter the static Pages bundle. It supports account connection, an editable Workers AI prompt, post previews, and an opt-in daily schedule using Morocco time. See [`api/REDDIT_AUTOMATION.md`](./api/REDDIT_AUTOMATION.md) for deployment, Reddit API registration, and secret setup.
+
 ---
 
 ## 📖 Overview
@@ -165,14 +169,14 @@ The starter kit keeps one runnable example per language in a separate folder. Ea
 <!-- language-metrics:start -->
 | Language | Equal starter share | Measured source share | Files | File types | Starter |
 |----------|---------------------|-----------------------|-------|------------|---------|
-| 🦀 Rust | 12.5% | 0.9% | 1 | `.rs` | [Open](./starters/rust/README.md) |
-| 🐹 Go | 12.5% | 0.8% | 2 | `.go` | [Open](./starters/go/README.md) |
-| 🐍 Python | 12.5% | 1.8% | 4 | `.py` | [Open](./starters/python/README.md) |
-| 🔷 TypeScript | 12.5% | 57.2% | 27 | `.ts, .tsx` | [Open](./starters/typescript/README.md) |
-| ⚡ JavaScript | 12.5% | 10.9% | 6 | `.js, .mjs, .cjs` | [Open](./starters/javascript/README.md) |
+| 🦀 Rust | 12.5% | 0.8% | 1 | `.rs` | [Open](./starters/rust/README.md) |
+| 🐹 Go | 12.5% | 0.7% | 2 | `.go` | [Open](./starters/go/README.md) |
+| 🐍 Python | 12.5% | 1.6% | 4 | `.py` | [Open](./starters/python/README.md) |
+| 🔷 TypeScript | 12.5% | 53.6% | 28 | `.ts, .tsx` | [Open](./starters/typescript/README.md) |
+| ⚡ JavaScript | 12.5% | 17.6% | 8 | `.js, .mjs, .cjs` | [Open](./starters/javascript/README.md) |
 | 🗃️ SQL | 12.5% | 0.6% | 5 | `.sql` | [Open](./starters/sql/README.md) |
-| 🎨 CSS | 12.5% | 27.2% | 6 | `.css` | [Open](./starters/css/README.md) |
-| 🌐 HTML | 12.5% | 0.6% | 2 | `.html, .htm` | [Open](./starters/html/README.md) |
+| 🎨 CSS | 12.5% | 24.6% | 6 | `.css` | [Open](./starters/css/README.md) |
+| 🌐 HTML | 12.5% | 0.5% | 2 | `.html, .htm` | [Open](./starters/html/README.md) |
 <!-- language-metrics:end -->
 
 Language metrics are generated with `npm run generate:language-metrics` before development and production builds. See the live cards on the [home page](https://simoouahbiGHALINOA.github.io/#languages). All first-party starter code uses the repository's MIT license; the SPDX headers and root [LICENSE](./LICENSE) are the source of truth.

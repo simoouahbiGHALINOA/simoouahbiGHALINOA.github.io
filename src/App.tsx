@@ -4,6 +4,7 @@ import { ECO_STORAGE_KEYS, readEcoCookie, setEcoCookie, writeSessionPreference }
 import {
   ArrowUpRight,
   AudioLines,
+  Bot,
   ChevronRight,
   CircleHelp,
   Clock3,
@@ -32,6 +33,7 @@ import TimelineVideo from './components/TimelineVideo';
 import TimelinePage from './TimelinePage';
 import MusicPage from './MusicPage';
 import ProtectedUsersPage from './protectedUSERS_root_path_secure/ProtectedUsersPage';
+import RedditAutomationPage from './RedditAutomationPage';
 
 const ThreeBackground = lazy(() => import('./components/ThreeBackground'));
 
@@ -104,6 +106,7 @@ function EcoLeftSidebar({ open, onClose }: { open: boolean; onClose: () => void 
             <a href={SOURCE_URL} className="sidebar-link" target="_blank" rel="noreferrer"><ArrowUpRight size={18} /><span>ECOS-SYS source</span></a>
             <a href={PROFILE_URL} className="sidebar-link" target="_blank" rel="noreferrer"><Github size={18} /><span>GitHub profile</span></a>
             <a href={PROTECTED_USERS_URL} className="sidebar-link"><UserPlus size={18} /><span>Protected users</span></a>
+            <a href="/reddit-automation.html" className="sidebar-link"><Bot size={18} /><span>Reddit Agent</span></a>
           </nav>
           <p className="sidebar-footnote">A small public starting point for the @eco ecosystem.</p>
         </div>
@@ -290,9 +293,10 @@ export default function App() {
   const isTimeline = pathname.endsWith('/timeline.html');
   const isMusic = pathname.endsWith('/music.html');
   const isProtectedUsers = pathname.startsWith('/protectedUSERS_root_path_secure');
+  const isRedditAutomation = pathname.endsWith('/reddit-automation.html');
 
   useEffect(() => {
-    const appPaths = new Set(['/', '/index.html', '/about.html', '/timeline.html', '/music.html', PROTECTED_USERS_URL]);
+    const appPaths = new Set(['/', '/index.html', '/about.html', '/timeline.html', '/music.html', '/reddit-automation.html', PROTECTED_USERS_URL]);
     const handleNavigation = (event: MouseEvent) => {
       if (
         event.defaultPrevented ||
@@ -341,6 +345,8 @@ export default function App() {
       ? 'Music Library'
       : isProtectedUsers
       ? 'Protected Users | ECO'
+      : isRedditAutomation
+        ? 'Reddit Agent Scheduler | ECO'
       : isTimeline
         ? 'Work Timeline | ECO'
         : isAbout
@@ -353,7 +359,7 @@ export default function App() {
     } catch {
       // The selected theme remains active for this page even if storage is disabled.
     }
-  }, [isAbout, isMusic, isProtectedUsers, isTimeline, theme]);
+  }, [isAbout, isMusic, isProtectedUsers, isRedditAutomation, isTimeline, theme]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -396,7 +402,7 @@ export default function App() {
         />
         <div className="main-container">
           <EcoLeftSidebar open={leftOpen} onClose={() => closeSidebar('left')} />
-          {isMusic ? <MusicPage /> : isProtectedUsers ? <ProtectedUsersPage /> : isTimeline ? <TimelinePage /> : isAbout ? <AboutPage /> : <HomePage />}
+          {isMusic ? <MusicPage /> : isProtectedUsers ? <ProtectedUsersPage /> : isRedditAutomation ? <RedditAutomationPage /> : isTimeline ? <TimelinePage /> : isAbout ? <AboutPage /> : <HomePage />}
           <EcoRightSidebar
             open={rightOpen}
             onClose={() => closeSidebar('right')}
