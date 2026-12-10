@@ -27,23 +27,22 @@ At [Reddit app preferences](https://www.reddit.com/prefs/apps/), create a **web 
 
 ## 3. Add Worker secrets
 
-Generate two random values locally. Keep both private:
+Generate a 32-byte encryption key locally and keep it private:
 
 ```powershell
-node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 ```
 
-Use the first for `REDDIT_ADMIN_TOKEN` and the second for `REDDIT_ENCRYPTION_KEY`. Then add all four values as Cloudflare Worker secrets:
+Add the Reddit app's client ID and client secret, plus the generated key, as Cloudflare Worker secrets:
 
 ```powershell
 npx --yes --package=wrangler@4.168.0 --package=@napi-rs/keyring@1.3.0 wrangler secret put REDDIT_CLIENT_ID --config wrangler.reddit.jsonc
 npx --yes --package=wrangler@4.168.0 --package=@napi-rs/keyring@1.3.0 wrangler secret put REDDIT_CLIENT_SECRET --config wrangler.reddit.jsonc
-npx --yes --package=wrangler@4.168.0 --package=@napi-rs/keyring@1.3.0 wrangler secret put REDDIT_ADMIN_TOKEN --config wrangler.reddit.jsonc
 npx --yes --package=wrangler@4.168.0 --package=@napi-rs/keyring@1.3.0 wrangler secret put REDDIT_ENCRYPTION_KEY --config wrangler.reddit.jsonc
 ```
 
 Wrangler prompts for each value. The encryption key must be generated and kept for the life of the stored Reddit connection; changing it requires reconnecting Reddit.
+The non-secret `REDDIT_OWNER_USERNAME` variable in `wrangler.reddit.jsonc` must match the Reddit account that owns this scheduler.
 
 ## 4. Configure the Pages frontend
 
@@ -58,14 +57,14 @@ Re-run the **Deploy GitHub Pages** workflow. Then open:
 https://simoouahbighalinoa.github.io/reddit-automation.html
 ```
 
-Enter the admin token in the page and save it. It is held in that browser tab's session storage. Choose **Connect Reddit**, approve `identity` and `submit`, then set the subreddit, time, and prompt. Generate a preview first. Automatic posting starts only after you check the enable box and save.
+Open the page and choose **Connect Reddit**. The Worker issues a browser-tab session only after OAuth confirms the configured owner username. Approve `identity` and `submit`, then set the subreddit, time, and prompt. Generate a preview first. Automatic posting starts only after you check the enable box and save.
 
 The initial time is 09:00 in `Africa/Casablanca` (Beni Mellal). Choose only a subreddit where your account may post. The first automatic post is made at the next matching scheduled time, not immediately.
 
 ## Security and limits
 
-- Never put Reddit credentials, the admin token, or the encryption key in Git, frontend variables, or chat.
-- The admin token protects Worker settings and OAuth initiation. Anyone with it can control this single-account scheduler.
+- Never put Reddit credentials or the encryption key in Git, frontend variables, or chat.
+- The Worker grants settings access only to the configured Reddit owner account. Its random management session is stored in this browser tab and expires after 30 days.
 - Reddit API terms, access approval, subreddit rules, and rate limits apply. Cloudflare plan limits also apply; check current limits before relying on the free tier.
 - The `0661619230.com` Vercel site is a separate frontend. Its origin is permitted by Worker CORS, but this repository's Pages workflow does not modify that site's UI. The Reddit page is hosted by GitHub Pages.
 - The Worker generates text only. It does not create images or claim that a real 3D rendering exists.

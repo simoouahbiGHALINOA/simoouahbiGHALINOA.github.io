@@ -29,6 +29,7 @@
   },
   "vars": {
     "FRONTEND_URL": "https://simoouahbighalinoa.github.io",
+    "REDDIT_OWNER_USERNAME": "simoouahbiGHALINOA",
     "ALLOWED_ORIGINS": "https://simoouahbighalinoa.github.io,https://0661619230.com,https://www.0661619230.com,http://localhost:5173,http://127.0.0.1:5173"
   }
 }

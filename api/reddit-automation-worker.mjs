@@ -132,6 +132,10 @@ function encodeBase64(value) {
   return btoa(binary);
 }
 
+function encodeHex(value) {
+  return Array.from(value, (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
 function decodeBase64(value) {
   const binary = atob(value);
   return Uint8Array.from(binary, (character) => character.charCodeAt(0));
@@ -309,10 +313,13 @@ function callbackUrl(workerOrigin) {
   return new URL('/oauth/callback', base).toString();
 }
 
-function frontendReturnUrl(env, status) {
+function frontendReturnUrl(env, status, sessionToken) {
   const frontend = new URL(env.FRONTEND_URL ?? 'https://simoouahbighalinoa.github.io');
   const result = new URL('/reddit-automation.html', frontend);
   result.searchParams.set('reddit', status);
+  if (sessionToken) {
+    result.hash = new URLSearchParams({ 'reddit-session': sessionToken }).toString();
+  }
   return result.toString();
 }
 
@@ -345,14 +352,16 @@ export class RedditAutomationStore {
     await this.ctx.storage.put('settings', settings);
   }
 
-  async requireAdmin(request) {
-    const configuredToken = this.env.REDDIT_ADMIN_TOKEN;
+  async requireOwnerSession(request) {
     const suppliedToken = request.headers.get('Authorization')?.replace(/^Bearer\s+/i, '');
-    if (!configuredToken) {
-      return jsonResponse(503, { error: 'REDDIT_ADMIN_TOKEN is not configured on the Worker.' });
+    const storedSession = await this.ctx.storage.get('owner-session');
+    if (!suppliedToken || !storedSession || storedSession.expiresAt <= Date.now()) {
+      if (storedSession?.expiresAt <= Date.now()) await this.ctx.storage.delete('owner-session');
+      return jsonResponse(401, { error: 'Connect the configured Reddit owner account to manage automation.' });
     }
-    if (!await constantTimeEqual(suppliedToken, configuredToken)) {
-      return jsonResponse(401, { error: 'Enter the Reddit automation admin key to continue.' });
+    const suppliedHash = encodeHex(await digest(suppliedToken));
+    if (!await constantTimeEqual(suppliedHash, storedSession.tokenHash)) {
+      return jsonResponse(401, { error: 'The Reddit management session is invalid. Reconnect Reddit.' });
     }
     return null;
   }
@@ -370,14 +379,15 @@ export class RedditAutomationStore {
     }
     if (!pathname.startsWith(API_PREFIX)) return jsonResponse(404, { error: 'Not found.' });
 
-    const authorizationError = await this.requireAdmin(request);
+    if (pathname === `${API_PREFIX}/oauth/start` && request.method === 'POST') {
+      return this.startOAuth(request);
+    }
+
+    const authorizationError = await this.requireOwnerSession(request);
     if (authorizationError) return authorizationError;
 
     if (pathname === `${API_PREFIX}/status` && request.method === 'GET') {
       return jsonResponse(200, publicSettings(await this.readSettings()));
-    }
-    if (pathname === `${API_PREFIX}/oauth/start` && request.method === 'POST') {
-      return this.startOAuth(request);
     }
     if (pathname === `${API_PREFIX}/settings` && request.method === 'PUT') {
       return this.updateSettings(request);
@@ -418,7 +428,7 @@ export class RedditAutomationStore {
 
   async completeOAuth(url) {
     const state = url.searchParams.get('state');
-    const status = (value) => Response.redirect(frontendReturnUrl(this.env, value), 302);
+    const status = (value, sessionToken) => Response.redirect(frontendReturnUrl(this.env, value, sessionToken), 302);
     if (url.searchParams.has('error') || !state) return status('authorization_cancelled');
     const storedState = await this.ctx.storage.get(`oauth-state:${state}`);
     await this.ctx.storage.delete(`oauth-state:${state}`);
@@ -448,6 +458,12 @@ export class RedditAutomationStore {
       console.error('Reddit identity lookup failed.', profileResponse.status);
       return status('identity_failed');
     }
+    if (
+      !this.env.REDDIT_OWNER_USERNAME
+      || profile.name.toLowerCase() !== this.env.REDDIT_OWNER_USERNAME.trim().toLowerCase()
+    ) {
+      return status('wrong_reddit_account');
+    }
 
     const settings = await this.readSettings();
     settings.connected = true;
@@ -457,7 +473,12 @@ export class RedditAutomationStore {
     settings.lastStatus = 'connected';
     settings.lastMessage = 'Reddit account connected. Configure a subreddit and schedule before enabling posts.';
     await this.saveSettings(settings);
-    return status('connected');
+    const sessionToken = randomToken();
+    await this.ctx.storage.put('owner-session', {
+      tokenHash: encodeHex(await digest(sessionToken)),
+      expiresAt: Date.now() + 30 * 24 * 60 * 60 * 1000,
+    });
+    return status('connected', sessionToken);
   }
 
   async updateSettings(request) {
@@ -538,6 +559,7 @@ export class RedditAutomationStore {
     settings.lastStatus = 'disconnected';
     settings.lastMessage = 'Reddit was disconnected and scheduled posting was disabled.';
     await this.saveSettings(settings);
+    await this.ctx.storage.delete('owner-session');
     return jsonResponse(200, publicSettings(settings));
   }
 

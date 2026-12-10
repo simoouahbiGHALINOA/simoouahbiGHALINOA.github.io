@@ -20,7 +20,7 @@ type Settings = {
 type Draft = { title: string; selftext: string };
 
 const API_URL = import.meta.env.VITE_REDDIT_WORKER_URL?.trim().replace(/\/+$/, '') ?? '';
-const ADMIN_KEY_STORAGE = 'eco-reddit-admin-key';
+const SESSION_STORAGE = 'eco-reddit-owner-session';
 const DEFAULT_PROMPT = [
   'Write one original, useful Reddit text post about universal AI systems, AI agent workflows,',
   'DAG flows, scalable software architecture, and 3D visualization. Use clear, grounded language',
@@ -43,17 +43,16 @@ const EMPTY_SETTINGS: Settings = {
 
 async function apiRequest<T>(
   path: string,
-  adminKey: string,
+  sessionToken: string,
   options: { method?: string; body?: unknown } = {},
 ): Promise<T> {
   if (!API_URL) throw new Error('The Reddit Worker URL is not configured in the GitHub Pages build.');
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  if (sessionToken) headers.Authorization = `Bearer ${sessionToken}`;
+  if (options.body !== undefined) headers['Content-Type'] = 'application/json';
   const response = await fetch(`${API_URL}${path}`, {
     method: options.method ?? 'GET',
-    headers: {
-      Accept: 'application/json',
-      Authorization: `Bearer ${adminKey}`,
-      ...(options.body === undefined ? {} : { 'Content-Type': 'application/json' }),
-    },
+    headers,
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
   });
   const payload: unknown = await response.json();
@@ -68,8 +67,7 @@ async function apiRequest<T>(
 }
 
 export default function RedditAutomationPage() {
-  const [adminKey, setAdminKey] = useState('');
-  const [hasSavedKey, setHasSavedKey] = useState(false);
+  const [sessionToken, setSessionToken] = useState('');
   const [settings, setSettings] = useState<Settings>(EMPTY_SETTINGS);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [notice, setNotice] = useState('');
@@ -77,13 +75,12 @@ export default function RedditAutomationPage() {
   const [busy, setBusy] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
-  async function loadSettings(key: string) {
+  async function loadSettings(token: string) {
     setBusy(true);
     setError('');
     try {
-      const current = await apiRequest<Settings>('/api/reddit/status', key);
+      const current = await apiRequest<Settings>('/api/reddit/status', token);
       setSettings(current);
-      setHasSavedKey(true);
       setLoaded(true);
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'Unable to load Reddit settings.');
@@ -94,34 +91,25 @@ export default function RedditAutomationPage() {
   }
 
   useEffect(() => {
-    const savedKey = window.sessionStorage.getItem(ADMIN_KEY_STORAGE) ?? '';
-    setAdminKey(savedKey);
-    setHasSavedKey(Boolean(savedKey));
     const result = new URLSearchParams(window.location.search).get('reddit');
+    const callbackSession = new URLSearchParams(window.location.hash.slice(1)).get('reddit-session');
+    const savedSession = callbackSession ?? window.sessionStorage.getItem(SESSION_STORAGE) ?? '';
+    if (callbackSession) window.sessionStorage.setItem(SESSION_STORAGE, callbackSession);
     if (result === 'connected') {
       setNotice('Reddit connected. Configure your subreddit and schedule below.');
+      window.history.replaceState(null, '', window.location.pathname);
+    } else if (result === 'wrong_reddit_account') {
+      setError('Connect with the Reddit account configured as the scheduler owner.');
       window.history.replaceState(null, '', window.location.pathname);
     } else if (result) {
       setError(`Reddit connection did not finish (${result}). Check Worker logs and try again.`);
       window.history.replaceState(null, '', window.location.pathname);
     }
-    if (savedKey) void loadSettings(savedKey);
-  }, []);
-
-  function saveAdminKey() {
-    const key = adminKey.trim();
-    if (!key) {
-      window.sessionStorage.removeItem(ADMIN_KEY_STORAGE);
-      setHasSavedKey(false);
-      setSettings(EMPTY_SETTINGS);
-      setNotice('Admin key removed from this browser tab.');
-      return;
+    if (savedSession) {
+      setSessionToken(savedSession);
+      void loadSettings(savedSession);
     }
-    window.sessionStorage.setItem(ADMIN_KEY_STORAGE, key);
-    setAdminKey(key);
-    setNotice('Admin key saved for this browser tab only.');
-    void loadSettings(key);
-  }
+  }, []);
 
   async function connectReddit() {
     setBusy(true);
@@ -129,7 +117,7 @@ export default function RedditAutomationPage() {
     try {
       const result = await apiRequest<{ authorizationUrl: string }>(
         '/api/reddit/oauth/start',
-        adminKey.trim(),
+        '',
         { method: 'POST' },
       );
       window.location.assign(result.authorizationUrl);
@@ -145,7 +133,7 @@ export default function RedditAutomationPage() {
     setError('');
     setNotice('');
     try {
-      const saved = await apiRequest<Settings>('/api/reddit/settings', adminKey.trim(), {
+      const saved = await apiRequest<Settings>('/api/reddit/settings', sessionToken, {
         method: 'PUT',
         body: {
           subreddit: settings.subreddit.trim().replace(/^r\//i, ''),
@@ -169,7 +157,7 @@ export default function RedditAutomationPage() {
     setNotice('');
     setDraft(null);
     try {
-      const result = await apiRequest<Draft>('/api/reddit/preview', adminKey.trim(), {
+      const result = await apiRequest<Draft>('/api/reddit/preview', sessionToken, {
         method: 'POST',
         body: { prompt: settings.prompt },
       });
@@ -187,7 +175,9 @@ export default function RedditAutomationPage() {
     setBusy(true);
     setError('');
     try {
-      const result = await apiRequest<Settings>('/api/reddit/disconnect', adminKey.trim(), { method: 'POST' });
+      const result = await apiRequest<Settings>('/api/reddit/disconnect', sessionToken, { method: 'POST' });
+      window.sessionStorage.removeItem(SESSION_STORAGE);
+      setSessionToken('');
       setSettings(result);
       setDraft(null);
       setNotice('Reddit disconnected. Scheduled posting is now off.');
@@ -198,7 +188,7 @@ export default function RedditAutomationPage() {
     }
   }
 
-  const canManage = Boolean(adminKey.trim()) && hasSavedKey;
+  const canManage = Boolean(sessionToken);
 
   return (
     <main id="main" className="page-main reddit-automation-page" tabIndex={-1}>
@@ -220,18 +210,9 @@ export default function RedditAutomationPage() {
       <section className="reddit-card">
         <div className="reddit-card-heading">
           <KeyRound size={20} />
-          <div><h2>Secure setup key</h2><p>Enter the Worker’s <code>REDDIT_ADMIN_TOKEN</code>. It stays in this browser tab and is not included in the website build.</p></div>
+          <div><h2>Owner-only access</h2><p>Connect the configured Reddit owner account to manage this scheduler. No Worker admin key is needed.</p></div>
         </div>
-        <div className="reddit-key-row">
-          <label className="reddit-field">
-            <span>Worker admin key</span>
-            <input autoComplete="off" type="password" value={adminKey} onChange={(event) => setAdminKey(event.target.value)} />
-          </label>
-          <button className="secondary-button" type="button" onClick={saveAdminKey} disabled={!API_URL || busy}>
-            <Save size={16} /> Save key
-          </button>
-        </div>
-        {canManage && <p className="reddit-status-line">Worker access key is set for this tab.</p>}
+        <p className="reddit-status-line">The Worker grants access only after Reddit confirms your account. The session stays in this browser tab; credentials remain on the Worker.</p>
       </section>
 
       <section className="reddit-card">
@@ -243,11 +224,11 @@ export default function RedditAutomationPage() {
           </div>
         </div>
         <div className="reddit-action-row">
-          <button className="primary-button" type="button" onClick={connectReddit} disabled={!canManage || busy}>
+          <button className="primary-button" type="button" onClick={connectReddit} disabled={!API_URL || busy}>
             {busy ? <LoaderCircle className="spin" size={16} /> : <ExternalLink size={16} />}
             {settings.connected ? 'Reconnect Reddit' : 'Connect Reddit'}
           </button>
-          <button className="secondary-button" type="button" onClick={() => void loadSettings(adminKey.trim())} disabled={!canManage || busy}>
+          <button className="secondary-button" type="button" onClick={() => void loadSettings(sessionToken)} disabled={!canManage || busy}>
             Refresh status
           </button>
           {settings.connected && (
@@ -304,7 +285,7 @@ export default function RedditAutomationPage() {
 
       <section className="reddit-card reddit-status-card">
         <h2>Automation status</h2>
-        {!canManage && <p>Enter and save the Worker admin key to load status.</p>}
+        {!canManage && <p>Connect the configured Reddit owner account to load automation status.</p>}
         {canManage && !loaded && <p>Loading status…</p>}
         {loaded && (
           <>
