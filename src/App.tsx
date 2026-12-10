@@ -166,7 +166,7 @@ function HomePage() {
       <section className="hero-section">
         <div className="hero-content">
           <p className="eyebrow">CREATOR &amp; MAINTAINER OF ECOS-SYS</p>
-          <h1>Hi, I’m <span>simoouahbiGHALINOA.</span><br />I build <span className="gradient-text">ECOSYSTEM</span></h1>
+          <h1>Hi, I’m <span>simoouahbiGHALINOA.</span> I build <span className="gradient-text">ECOSYSTEM</span></h1>
           <p className="hero-subtitle">A personal home for my work, my ecosystem, and the music I enjoy. Built with @eco and connected to the open source project.</p>
           <div className="hero-actions standardized-actions">
             <a className="primary-button logo-button hero-cta" href="https://0661619230.com"><ThemeModeIcon /> 0661619230.com <ArrowUpRight size={16} /></a>
