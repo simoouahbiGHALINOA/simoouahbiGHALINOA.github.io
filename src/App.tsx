@@ -4,7 +4,6 @@ import { ECO_STORAGE_KEYS, readEcoCookie, setEcoCookie, writeSessionPreference }
 import {
   ArrowUpRight,
   AudioLines,
-  Bot,
   ChevronRight,
   CircleHelp,
   Clock3,
@@ -12,7 +11,9 @@ import {
   Github,
   House,
   Info,
+  Instagram,
   ListMusic,
+  MessageCircle,
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
@@ -106,8 +107,8 @@ function EcoLeftSidebar({ open, onClose }: { open: boolean; onClose: () => void 
             <a href={SOURCE_URL} className="sidebar-link" target="_blank" rel="noreferrer"><ArrowUpRight size={18} /><span>ECOS-SYS source</span></a>
             <a href={PROFILE_URL} className="sidebar-link" target="_blank" rel="noreferrer"><Github size={18} /><span>GitHub profile</span></a>
             <a href={PROTECTED_USERS_URL} className="sidebar-link"><UserPlus size={18} /><span>Protected users</span></a>
-            <a href="/reddit-automation.html" className="sidebar-link"><Bot size={18} /><span>Reddit Agent</span></a>
-            <a href="https://simoouahbi.github.io/instagram-automation.html" className="sidebar-link" target="_blank" rel="noreferrer"><ArrowUpRight size={18} /><span>Instagram &amp; Reddit Agents</span></a>
+            <a href="https://simoouahbi.github.io/instagram-automation.html" className="sidebar-link" target="_blank" rel="noreferrer"><Instagram size={18} /><span>Instagram Agent</span></a>
+            <a href="/reddit-automation.html" className="sidebar-link"><MessageCircle size={18} /><span>Reddit Agent</span></a>
           </nav>
           <p className="sidebar-footnote">A small public starting point for the @eco ecosystem.</p>
         </div>
