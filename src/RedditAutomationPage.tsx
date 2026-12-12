@@ -1,7 +1,16 @@
-// SPDX-License-Identifier: MIT
-
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowLeft, Bot, CheckCircle2, ExternalLink, KeyRound, LoaderCircle, LogOut, Save, Sparkles } from 'lucide-react';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  ExternalLink,
+  Instagram,
+  LoaderCircle,
+  LogOut,
+  MessageCircle,
+  Save,
+  Sparkles,
+} from 'lucide-react';
+import './SocialAgentPages.css';
 
 type Settings = {
   connected: boolean;
@@ -19,21 +28,17 @@ type Settings = {
 
 type Draft = { title: string; selftext: string };
 
-const API_URL = import.meta.env.VITE_REDDIT_WORKER_URL?.trim().replace(/\/+$/, '') ?? '';
-const SESSION_STORAGE = 'eco-reddit-owner-session';
-const DEFAULT_PROMPT = [
-  'Write one original, useful Reddit text post about universal AI systems, AI agent workflows,',
-  'DAG flows, scalable software architecture, and 3D visualization. Use clear, grounded language',
-  'for a technical community. Avoid hype, unsupported claims, advertisements, links, and repeated',
-  'phrasing. Return only a JSON object with string fields "title" and "selftext".',
-].join(' ');
+const API_URL =
+  import.meta.env.VITE_REDDIT_WORKER_URL?.trim().replace(/\/+$/, '') ||
+  'https://eco-reddit-automation.simoouahbi-483.workers.dev';
+const SESSION_STORAGE = 'eco-reddit-session-v1';
 const EMPTY_SETTINGS: Settings = {
   connected: false,
   username: null,
   subreddit: '',
   time: '09:00',
   timeZone: 'Africa/Casablanca',
-  prompt: DEFAULT_PROMPT,
+  prompt: '',
   enabled: false,
   lastAttemptDate: null,
   lastStatus: 'not_configured',
@@ -73,18 +78,14 @@ export default function RedditAutomationPage() {
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [loaded, setLoaded] = useState(false);
 
   async function loadSettings(token: string) {
     setBusy(true);
     setError('');
     try {
-      const current = await apiRequest<Settings>('/api/reddit/status', token);
-      setSettings(current);
-      setLoaded(true);
+      setSettings(await apiRequest<Settings>('/api/reddit/status', token));
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'Unable to load Reddit settings.');
-      setLoaded(true);
     } finally {
       setBusy(false);
     }
@@ -96,13 +97,10 @@ export default function RedditAutomationPage() {
     const savedSession = callbackSession ?? window.sessionStorage.getItem(SESSION_STORAGE) ?? '';
     if (callbackSession) window.sessionStorage.setItem(SESSION_STORAGE, callbackSession);
     if (result === 'connected') {
-      setNotice('Reddit connected. Configure your subreddit and schedule below.');
-      window.history.replaceState(null, '', window.location.pathname);
-    } else if (result === 'wrong_reddit_account') {
-      setError('Connect with the Reddit account configured as the scheduler owner.');
+      setNotice('Reddit connected. Configure and review your first post below.');
       window.history.replaceState(null, '', window.location.pathname);
     } else if (result) {
-      setError(`Reddit connection did not finish (${result}). Check Worker logs and try again.`);
+      setError(`Reddit connection did not finish (${result}). Check Worker configuration and try again.`);
       window.history.replaceState(null, '', window.location.pathname);
     }
     if (savedSession) {
@@ -143,7 +141,7 @@ export default function RedditAutomationPage() {
         },
       });
       setSettings(saved);
-      setNotice(saved.enabled ? 'Automatic daily posting is enabled.' : 'Your settings were saved; posting remains paused.');
+      setNotice(saved.enabled ? 'Automatic daily posting is enabled.' : 'Settings saved; automatic posting is paused.');
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'Unable to save Reddit settings.');
     } finally {
@@ -157,21 +155,39 @@ export default function RedditAutomationPage() {
     setNotice('');
     setDraft(null);
     try {
-      const result = await apiRequest<Draft>('/api/reddit/preview', sessionToken, {
+      setDraft(await apiRequest<Draft>('/api/reddit/preview', sessionToken, {
         method: 'POST',
         body: { prompt: settings.prompt },
-      });
-      setDraft(result);
-      setNotice('Preview generated. This did not publish anything.');
+      }));
+      setNotice('Draft ready. Nothing has been published.');
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Unable to generate a preview.');
+      setError(requestError instanceof Error ? requestError.message : 'Unable to generate a draft.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function publishDraft() {
+    if (!draft || !window.confirm(`Publish this reviewed post to r/${settings.subreddit}?`)) return;
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      const result = await apiRequest<{ settings: Settings; postUrl: string }>('/api/reddit/publish', sessionToken, {
+        method: 'POST',
+        body: draft,
+      });
+      setSettings(result.settings);
+      setNotice('Your post was published.');
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : 'Unable to publish this post.');
     } finally {
       setBusy(false);
     }
   }
 
   async function disconnectReddit() {
-    if (!window.confirm('Disconnect Reddit and stop all scheduled posts?')) return;
+    if (!window.confirm('Disconnect this Reddit account and stop its scheduled posts?')) return;
     setBusy(true);
     setError('');
     try {
@@ -180,7 +196,7 @@ export default function RedditAutomationPage() {
       setSessionToken('');
       setSettings(result);
       setDraft(null);
-      setNotice('Reddit disconnected. Scheduled posting is now off.');
+      setNotice('Reddit disconnected. Its scheduled posting is off.');
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'Unable to disconnect Reddit.');
     } finally {
@@ -191,115 +207,110 @@ export default function RedditAutomationPage() {
   const canManage = Boolean(sessionToken);
 
   return (
-    <main id="main" className="page-main reddit-automation-page" tabIndex={-1}>
-      <a className="reddit-back-link" href="/"><ArrowLeft size={16} /> Back to ECO</a>
-      <header className="reddit-page-heading">
+    <main id="main" className="page-main social-agent-page reddit-automation-page" tabIndex={-1}>
+      <nav className="social-provider-switch" aria-label="Social agents">
+        <a href="/instagram-automation.html"><Instagram size={16} /> Instagram Agent</a>
+        <a className="active" href="/reddit-automation.html" aria-current="page"><MessageCircle size={16} /> Reddit Agent</a>
+      </nav>
+      <a className="instagram-back-link" href="/">
+        <ArrowLeft size={16} /> Back to ECO
+      </a>
+      <header className="social-agent-heading">
         <span className="eyebrow">ECO · REDDIT CONNECTOR</span>
-        <h1><span className="gradient-text">Reddit Agent</span> Scheduler</h1>
-        <p>Connect your Reddit account, preview AI-written posts, and optionally schedule one original post per day.</p>
+        <h1><span className="gradient-text">Reddit Agent</span></h1>
+        <p>Connect your own Reddit account, draft a post with AI, review it, then publish once or schedule daily.</p>
       </header>
 
       {!API_URL && (
-        <section className="reddit-alert" role="alert">
-          Set the GitHub Actions variable <code>VITE_REDDIT_WORKER_URL</code> to the deployed Worker URL, then rebuild the Pages site.
+        <section className="social-agent-alert" role="alert">
+          Configure <code>VITE_REDDIT_WORKER_URL</code> as a GitHub Actions variable and rebuild the Pages site.
         </section>
       )}
-      {notice && <p className="reddit-notice" role="status"><CheckCircle2 size={17} />{notice}</p>}
-      {error && <p className="reddit-alert" role="alert">{error}</p>}
+      {notice && <p className="social-agent-notice" role="status"><CheckCircle2 size={17} />{notice}</p>}
+      {error && <p className="social-agent-alert" role="alert">{error}</p>}
 
-      <section className="reddit-card">
-        <div className="reddit-card-heading">
-          <KeyRound size={20} />
-          <div><h2>Owner-only access</h2><p>Connect the configured Reddit owner account to manage this scheduler. No Worker admin key is needed.</p></div>
-        </div>
-        <p className="reddit-status-line">The Worker grants access only after Reddit confirms your account. The session stays in this browser tab; credentials remain on the Worker.</p>
-      </section>
-
-      <section className="reddit-card">
-        <div className="reddit-card-heading">
-          <Bot size={20} />
+      <section className="social-agent-card">
+        <div className="social-agent-card-heading">
+          <MessageCircle size={20} />
           <div>
-            <h2>Reddit account</h2>
-            <p>{settings.connected ? `Connected as u/${settings.username}.` : 'Authorize only the identity and submit permissions required for your posts.'}</p>
+            <h2>Your Reddit account</h2>
+            <p>{settings.connected ? `Connected as u/${settings.username}.` : 'Authorize identity and post submission for the account you choose.'}</p>
           </div>
         </div>
-        <div className="reddit-action-row">
+        <div className="social-agent-actions">
           <button className="primary-button" type="button" onClick={connectReddit} disabled={!API_URL || busy}>
-            {busy ? <LoaderCircle className="spin" size={16} /> : <ExternalLink size={16} />}
-            {settings.connected ? 'Reconnect Reddit' : 'Connect Reddit'}
+            {busy ? <LoaderCircle className="spin" size={16} /> : <MessageCircle size={16} />}
+            {settings.connected ? 'Connect another account' : 'Connect Reddit'}
           </button>
-          <button className="secondary-button" type="button" onClick={() => void loadSettings(sessionToken)} disabled={!canManage || busy}>
-            Refresh status
-          </button>
-          {settings.connected && (
-            <button className="secondary-button" type="button" onClick={disconnectReddit} disabled={busy}>
-              <LogOut size={16} /> Disconnect
-            </button>
+          {canManage && (
+            <>
+              <button className="secondary-button" type="button" onClick={() => void loadSettings(sessionToken)} disabled={busy}>Refresh status</button>
+              <button className="secondary-button" type="button" onClick={disconnectReddit} disabled={busy}><LogOut size={16} /> Disconnect</button>
+            </>
           )}
         </div>
+        <p className="social-agent-help">Each Reddit account has separate settings, session access, and encrypted tokens. Your session is kept in this browser tab.</p>
       </section>
 
-      <section className="reddit-card">
-        <div className="reddit-card-heading">
+      <section className="social-agent-card">
+        <div className="social-agent-card-heading">
           <Sparkles size={20} />
-          <div><h2>Daily post settings</h2><p>Default time is 09:00 in Beni Mellal’s Morocco timezone. Publishing starts only after you connect and enable it here.</p></div>
+          <div><h2>Post settings</h2><p>Preview and publish manually, or enable one daily post after checking the community rules.</p></div>
         </div>
-        <form className="reddit-settings-form" onSubmit={saveSettings}>
-          <label className="reddit-field">
+        <form className="social-agent-form" onSubmit={saveSettings}>
+          <label className="social-agent-field">
             <span>Subreddit</span>
             <input value={settings.subreddit} onChange={(event) => setSettings({ ...settings, subreddit: event.target.value })} placeholder="technology (without r/)" maxLength={23} />
-            <small>Choose a community where your Reddit account is allowed to post.</small>
+            <small>Use a community where your account is allowed to post.</small>
           </label>
-          <label className="reddit-field">
+          <label className="social-agent-field">
             <span>Daily post time · Africa/Casablanca</span>
             <input type="time" step={900} value={settings.time} onChange={(event) => setSettings({ ...settings, time: event.target.value })} />
-            <small>Runs on 15-minute boundaries to follow Morocco local time.</small>
           </label>
-          <label className="reddit-field">
+          <label className="social-agent-field">
             <span>Agent instructions</span>
-            <textarea rows={5} value={settings.prompt} onChange={(event) => setSettings({ ...settings, prompt: event.target.value })} maxLength={3000} />
-            <small>Workers AI uses this editable prompt to draft original text posts. Previews never publish.</small>
+            <textarea rows={5} value={settings.prompt} onChange={(event) => setSettings({ ...settings, prompt: event.target.value })} maxLength={3000} placeholder="Describe the kind of original, useful post you want drafted." />
+            <small>The AI creates a draft; manual posts require confirmation. Daily publishing can be paused at any time.</small>
           </label>
-          <label className="reddit-toggle">
+          <label className="social-agent-toggle">
             <input type="checkbox" checked={settings.enabled} onChange={(event) => setSettings({ ...settings, enabled: event.target.checked })} />
-            <span><strong>Automatically publish one post each day</strong><small>Keep this off until the account, subreddit, prompt, and preview are correct.</small></span>
+            <span><strong>Automatically publish one post each day</strong><small>Keep this off until the account, subreddit, instructions, and preview are right.</small></span>
           </label>
-          <div className="reddit-action-row">
+          <div className="social-agent-actions">
             <button className="primary-button" type="submit" disabled={!canManage || busy}>
               {busy ? <LoaderCircle className="spin" size={16} /> : <Save size={16} />} Save settings
             </button>
             <button className="secondary-button" type="button" onClick={generatePreview} disabled={!canManage || busy}>
-              {busy ? <LoaderCircle className="spin" size={16} /> : <Sparkles size={16} />} Generate preview
+              {busy ? <LoaderCircle className="spin" size={16} /> : <Sparkles size={16} />} Generate draft
             </button>
           </div>
         </form>
       </section>
 
       {draft && (
-        <section className="reddit-card reddit-preview" aria-live="polite">
-          <p className="eyebrow">PREVIEW · NOT PUBLISHED</p>
-          <h2>{draft.title}</h2>
-          <p>{draft.selftext}</p>
+        <section className="social-agent-card social-agent-preview" aria-live="polite">
+          <span className="eyebrow">REVIEW BEFORE PUBLISHING</span>
+          <label className="social-agent-field"><span>Title</span><input value={draft.title} maxLength={300} onChange={(event) => setDraft({ ...draft, title: event.target.value })} /></label>
+          <label className="social-agent-field"><span>Post body</span><textarea rows={8} value={draft.selftext} onChange={(event) => setDraft({ ...draft, selftext: event.target.value })} /></label>
+          <button className="primary-button" type="button" onClick={publishDraft} disabled={!canManage || busy || !settings.subreddit.trim()}>
+            {busy ? <LoaderCircle className="spin" size={16} /> : <ExternalLink size={16} />} Publish reviewed post
+          </button>
         </section>
       )}
 
-      <section className="reddit-card reddit-status-card">
+      <section className="social-agent-card social-agent-status">
         <h2>Automation status</h2>
-        {!canManage && <p>Connect the configured Reddit owner account to load automation status.</p>}
-        {canManage && !loaded && <p>Loading status…</p>}
-        {loaded && (
+        {!canManage && <p>Connect a Reddit account to view its settings and activity.</p>}
+        {canManage && (
           <>
-            <p><strong>Reddit:</strong> {settings.connected ? `Connected as u/${settings.username}` : 'Not connected'}</p>
+            <p><strong>Account:</strong> {settings.connected ? `u/${settings.username}` : 'Not connected'}</p>
             <p><strong>Daily posting:</strong> {settings.enabled ? `On · ${settings.time} ${settings.timeZone} · r/${settings.subreddit}` : 'Off'}</p>
             <p><strong>Last result:</strong> {settings.lastMessage ?? settings.lastStatus}</p>
             {settings.lastPostUrl && <a href={settings.lastPostUrl} target="_blank" rel="noreferrer">Open most recent post <ExternalLink size={14} /></a>}
           </>
         )}
       </section>
-
-      <p className="reddit-legal-note">
-        Reddit API access and community rules apply. This page never stores Reddit credentials in its static files; the Worker encrypts the refresh token. You are responsible for reviewing AI drafts and complying with Reddit’s policies.
-      </p>
+      <p className="social-agent-legal">Reddit API access and community rules apply. Refresh tokens are encrypted by the Worker and never included in the static site. Review your drafts and follow Reddit’s policies.</p>
     </main>
   );
 }
