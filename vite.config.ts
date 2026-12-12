@@ -24,6 +24,7 @@ export default defineConfig({
         timeline: resolve(projectRoot, 'timeline.html'),
         music: resolve(projectRoot, 'music.html'),
         redditAutomation: resolve(projectRoot, 'reddit-automation.html'),
+        instagramAutomation: resolve(projectRoot, 'instagram-automation.html'),
         protectedUsers: resolve(projectRoot, 'protectedUSERS_root_path_secure/index.html'),
       },
     },
