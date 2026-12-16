@@ -114,8 +114,8 @@
     height: calc(100dvh - var(--header-total-height) - var(--footer-total-height));
     min-height: calc(100dvh - var(--header-total-height) - var(--footer-total-height));
   }
-  .hero-section,
-  .page-main > .hero-section { padding: 0.75rem 0; }
+  .hero-section { padding: 0.75rem 0; }
+  .page-main > .hero-section { height: auto; padding: 0.75rem 0; }
   .hero-content { padding: clamp(0.65rem, 1.5vh, 1rem); }
   .hero-content h1, .about-hero h1 { margin: 0.55rem 0 0.65rem; font-size: clamp(1.75rem, 5vh, 3.25rem); line-height: 1.02; }
   .hero-subtitle { font-size: clamp(0.78rem, 2vh, 0.95rem); line-height: 1.45; }
