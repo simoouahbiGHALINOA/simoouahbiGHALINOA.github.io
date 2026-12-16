@@ -653,3 +653,14 @@
 .page-main > .source-section h2 {
   margin: 0.3rem 0 0.45rem;
 }
+
+.section-heading,
+.feature-card,
+.timeline-video-card,
+.source-section > div,
+.language-note,
+.language-card,
+.listen-card {
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
