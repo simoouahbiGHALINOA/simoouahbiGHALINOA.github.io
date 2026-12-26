@@ -179,7 +179,7 @@ The starter kit keeps one runnable example per language in a separate folder. Ea
 | 🌐 HTML | 12.5% | 0.5% | 2 | `.html, .htm` | [Open](./starters/html/README.md) |
 <!-- language-metrics:end -->
 
-Language metrics are generated with `npm run generate:language-metrics` before development and production builds. See the live cards on the [home page](https://simoouahbiGHALINOA.github.io/#languages). All first-party starter code uses the repository's MIT license; the SPDX headers and root [LICENSE](./LICENSE) are the source of truth.
+Language metrics are generated with `npm run generate:language-metrics` before development and production builds. All first-party starter code uses the repository's MIT license; the SPDX headers and root [LICENSE](./LICENSE) are the source of truth.
 
 ## 🧰 Separated Starter Kit
 

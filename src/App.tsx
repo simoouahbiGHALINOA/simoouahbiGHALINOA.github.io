@@ -7,7 +7,6 @@ import {
   ChevronRight,
   CircleHelp,
   Clock3,
-  Code2,
   Github,
   House,
   Info,
@@ -29,8 +28,6 @@ import GitHubFollowButton from './components/GitHubFollowButton';
 import { EcoPreferencesPanel } from '@eco/browser-preferences/react';
 import ContributionWeekEmbed from './components/ContributionWeekEmbed';
 import PwaInstallButton from './components/PwaInstallButton';
-import LanguageShowcase from './components/LanguageShowcase';
-import TimelineVideo from './components/TimelineVideo';
 import TimelinePage from './TimelinePage';
 import MusicPage from './MusicPage';
 import ProtectedUsersPage from './protectedUSERS_root_path_secure/ProtectedUsersPage';
@@ -74,7 +71,6 @@ function EcoHeader({
         <nav className="header-nav" aria-label="Main navigation">
           <a href="/about.html">About</a>
           <a href="/timeline.html">Timeline</a>
-          <a href="https://0661619230.com/project-history">Project history</a>
         </nav>
       </div>
       <div className="header-side header-side-right">
@@ -100,12 +96,9 @@ function EcoLeftSidebar({ open, onClose }: { open: boolean; onClose: () => void 
             <a href="/" className="sidebar-link"><House size={18} /><span>Home</span><ChevronRight size={15} /></a>
             <a href="/about.html" className="sidebar-link"><Info size={18} /><span>About</span></a>
             <a href="/timeline.html" className="sidebar-link"><Clock3 size={18} /><span>Work timeline</span></a>
-            <a href="https://0661619230.com/project-history" className="sidebar-link"><Clock3 size={18} /><span>Project history</span></a>
-            <a href="/#languages" className="sidebar-link"><Code2 size={18} /><span>Languages &amp; starters</span></a>
             <a href="/#listen" className="sidebar-link"><ListMusic size={18} /><span>Music library</span></a>
             <div className="sidebar-divider" />
-            <a href={SOURCE_URL} className="sidebar-link" target="_blank" rel="noreferrer"><ArrowUpRight size={18} /><span>ECOS-SYS source</span></a>
-            <a href={PROFILE_URL} className="sidebar-link" target="_blank" rel="noreferrer"><Github size={18} /><span>GitHub profile</span></a>
+            <a href="https://github.com/simoouahbiGHALINOA/simoouahbiGHALINOA.github.io" className="sidebar-link" target="_blank" rel="noreferrer"><Github size={18} /><span>GitHub REPO</span></a>
             <a href={PROTECTED_USERS_URL} className="sidebar-link"><UserPlus size={18} /><span>Protected users</span></a>
             <a href="/instagram-automation.html" className="sidebar-link"><Instagram size={18} /><span>Instagram Agent</span></a>
             <a href="/reddit-automation.html" className="sidebar-link"><MessageCircle size={18} /><span>Reddit Agent</span></a>
@@ -186,23 +179,6 @@ function HomePage() {
         site="simoouahbighalinoa"
       />
 
-      <section className="content-section intro-section" id="ecosystem">
-        <div className="section-heading"><span className="eyebrow">THE PROJECT</span><h2>One ecosystem, many ideas.</h2><p>ECOS-SYS brings together connected applications, developer tools, and AI experiments. This Pages site is its lightweight public front door.</p></div>
-        <div className="feature-grid">
-          <article className="feature-card"><span className="feature-icon">◈</span><h3>Connected tools</h3><p>Explore the wider ecosystem and its source code on GitHub.</p></article>
-          <article className="feature-card"><span className="feature-icon">✳</span><h3>Made to evolve</h3><p>A simple starter layout ready for new @eco pages and ideas.</p></article>
-          <article className="feature-card"><span className="feature-icon">♫</span><h3>Your listening space</h3><p>Bring your own audio, keep a playlist privately on your device, and resume where you left off.</p></article>
-        </div>
-      </section>
-
-      <TimelineVideo />
-      <section className="content-section source-section">
-        <div><span className="eyebrow">WORK TIMELINE</span><h2>Explore the screenshots.</h2><p>Browse dated snapshots of ECOS-SYS work on the dedicated timeline page.</p></div>
-        <a className="secondary-button" href="/timeline.html">View screenshot timeline <ArrowUpRight size={15} /></a>
-      </section>
-
-      <LanguageShowcase />
-
       <section className="content-section listen-section" aria-labelledby="listen-heading">
         <div className="listen-card">
           <span className="eyebrow">MUSIC, YOUR WAY</span>
@@ -213,13 +189,6 @@ function HomePage() {
         </div>
       </section>
 
-      <section className="content-section source-section">
-        <div><span className="eyebrow">KEEP IN TOUCH</span><h2>Follow the work.</h2><p>Visit the GitHub profile to follow new work, open a discussion, or get in touch.</p></div>
-        <div className="hero-actions">
-          <a className="secondary-button" href={REPOSITORIES_URL} target="_blank" rel="noreferrer"><Github size={17} /> View repositories <ArrowUpRight size={15} /></a>
-          <a className="secondary-button logo-button" href="https://github.com/simoouahbiGHALINOA/HYPERSCALE-ecosystem" target="_blank" rel="noreferrer"><ThemeModeIcon /> View ECO Projects <ArrowUpRight size={15} /></a>
-        </div>
-      </section>
     </main>
   );
 }
@@ -260,7 +229,7 @@ function EcoFooter() {
   }, []);
   return (
     <footer className="eco-footer">
-      <span className="footer-license">© @eco 2026 · Built with simoouahbiGHALINOA</span>
+      <span className="footer-license">© @eco 2026 · Built with ecosystem</span>
       <MusicPlayer />
       <a className="footer-github-link" href={REPOSITORIES_URL} target="_blank" rel="noreferrer" aria-label="View all GitHub repositories">
         <Github size={19} />
