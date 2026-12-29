@@ -422,7 +422,6 @@ a { color: inherit; }
   .page-main > .language-showcase .language-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .page-main > .hero-section .hero-heading-row { gap: 1.25rem; }
   .page-main > .hero-section .hero-content h1 { font-size: clamp(2rem, 6vw, 3.5rem); }
-  .page-main > .hero-section .hero-avatar { width: 7rem; height: 7rem; }
   .page-main > .hero-section .hero-subtitle { max-width: 560px; font-size: 0.95rem; line-height: 1.55; }
   .page-main > .hero-section .hero-actions { margin-top: 1.25rem; }
   .eco-footer { gap: 0.35rem; padding-right: 0.5rem; padding-left: 0.5rem; }
@@ -497,7 +496,6 @@ a { color: inherit; }
   .hero-subtitle { font-size: clamp(0.78rem, 2vh, 0.95rem); line-height: 1.45; }
   .hero-actions { margin-top: 0.75rem; }
   .hero-caption { margin-top: 0.65rem; }
-  .hero-avatar { width: clamp(5rem, 14vh, 7rem); height: clamp(5rem, 14vh, 7rem); }
   .section-heading { margin-bottom: 0.75rem; }
   .section-heading h2 { margin: 0.35rem 0 0.45rem; font-size: clamp(1.35rem, 4vh, 2rem); }
   .feature-card { min-height: 0; padding: 0.8rem; }
