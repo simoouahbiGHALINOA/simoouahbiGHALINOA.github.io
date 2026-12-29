@@ -250,3 +250,6 @@
     grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
   }
 }
+.social-follow-list > summary { display: flex; align-items: center; gap: 0.4rem; cursor: pointer; font-size: 0.83rem; font-weight: 650; }
+.social-follow-list > summary span:last-child { color: var(--muted); font-size: 0.75rem; font-weight: 500; }
+.social-follow-directory-link { width: fit-content; max-width: 100%; margin-top: 0.9rem; text-decoration: none; }
