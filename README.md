@@ -252,6 +252,7 @@ npm run security:semgrep     # Semgrep scan
 
 | Document | Description |
 |----------|-------------|
+| [REPOSITORIES.md](REPOSITORIES.md) | Catalog of all 395 public GitHub repositories with links and individual details. |
 | [File-by-file repository reference](docs/reference/README.md) | Centralized documentation for every tracked repository file. |
 | [START_HERE.md](docs/START_HERE.md) | 3-command security verification. |
 | [SECURITY.md](docs/SECURITY.md) | Security implementation guide. |
