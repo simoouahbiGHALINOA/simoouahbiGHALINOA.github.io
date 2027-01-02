@@ -9,6 +9,7 @@
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=2C5364&center=true&vCenter=true&width=760&lines=Rust+%E2%80%A2+Go+%E2%80%A2+Python+%E2%80%A2+Node.js+Polyglot+Monorepo;19+Apps+%E2%80%A2+41+Packages+%E2%80%A2+7+Services;Next.js+14+%E2%80%A2+MongoDB+%E2%80%A2+Redis+%E2%80%A2+Qdrant+%E2%80%A2+ClickHouse+%E2%80%A2+NATS;Vercel+Deploy+%E2%80%A2+Daily+Cron+%E2%80%A2+Full+Observability" alt="Typing SVG" />
 </a>
 
+
 <p align="center">
   <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License" />
   <img src="https://img.shields.io/badge/Node-20-339933?logo=nodedotjs&logoColor=white" alt="Node" />
@@ -446,3 +447,4 @@ NEXT to: Ghali and Noa
 
 
 
+ECOSYSTEM recommends learning all languages and starters.
